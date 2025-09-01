@@ -1,11 +1,22 @@
 def create_movie(conn, movie):
     cursor = conn.cursor()
+    
+    # Handle both Pydantic models and dictionary objects
+    if hasattr(movie, 'dict'):
+        movie_data = movie.dict()
+    else:
+        movie_data = movie
+    
     cursor.execute(
         "INSERT INTO movies (title, description, year) VALUES (?, ?, ?)",
-        (movie.title, movie.description, movie.year)
+        (movie_data['title'], movie_data['description'], movie_data['year'])
     )
     conn.commit()
-    return {"id": cursor.lastrowid, **movie.dict()}
+    
+    if hasattr(movie, 'dict'):
+        return {"id": cursor.lastrowid, **movie.dict()}
+    else:
+        return {"id": cursor.lastrowid, **movie_data}
 
 def get_all_movies(conn):
     cursor = conn.cursor()
@@ -15,9 +26,16 @@ def get_all_movies(conn):
 
 def update_movie(conn, movie_id, movie):
     cursor = conn.cursor()
+    
+    # Handle both Pydantic models and dictionary objects
+    if hasattr(movie, 'dict'):
+        movie_data = movie.dict()
+    else:
+        movie_data = movie
+    
     cursor.execute(
         "UPDATE movies SET title=?, description=?, year=? WHERE id=?",
-        (movie.title, movie.description, movie.year, movie_id)
+        (movie_data['title'], movie_data['description'], movie_data['year'], movie_id)
     )
     conn.commit()
     return cursor.rowcount
