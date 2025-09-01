@@ -6,6 +6,8 @@ def get_connection():
 def create_database():
     with get_connection() as conn:
         cursor = conn.cursor()
+        
+        # Create movies table
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS movies (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -14,4 +16,15 @@ def create_database():
                 year INTEGER NOT NULL
             )
         """)
+        
+        # Create users table
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE NOT NULL,
+                password TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        
         conn.commit()
